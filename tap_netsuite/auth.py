@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from oauthlib.oauth1 import SIGNATURE_HMAC_SHA256
 from requests_oauthlib import OAuth1
-from singer_sdk.authenticators import APIAuthenticatorBase
+from singer_sdk.authenticators import APIAuthenticatorBase, SingletonMeta
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     import requests
 
 
-class OAuth1Authenticator(APIAuthenticatorBase):
+class OAuth1Authenticator(APIAuthenticatorBase, metaclass=SingletonMeta):
     """OAuth 1.0a authenticator.
 
     Signs each outgoing request with HMAC-SHA256 using the pre-issued consumer and
