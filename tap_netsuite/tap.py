@@ -8,6 +8,7 @@ from singer_sdk import Tap
 from singer_sdk import typing as th  # JSON schema typing helpers
 
 # TODO: Import your custom stream types here:
+import requests
 from tap_netsuite import streams
 
 if sys.version_info >= (3, 12):
@@ -21,34 +22,48 @@ class TapNetsuite(Tap):
 
     name = "tap-netsuite"
 
-    # TODO: Update this section with the actual config values you expect:
     config_jsonschema = th.PropertiesList(
         th.Property(
-            "auth_token",
+            "account_id",
             th.StringType(nullable=False),
             required=True,
-            secret=True,  # Flag config as protected.
-            title="Auth Token",
-            description="The token to authenticate against Netsuite",
+            title="Account ID",
+            description="The NetSuite account ID (realm), e.g. `1234567` or `1234567_SB1`",
         ),
         th.Property(
-            "project_ids",
-            th.ArrayType(th.StringType(nullable=False), nullable=False),
+            "consumer_key",
+            th.StringType(nullable=False),
             required=True,
-            title="Project IDs",
-            description="Project IDs to replicate",
+            title="Consumer Key",
+            description="The consumer key from the NetSuite integration record",
+        ),
+        th.Property(
+            "consumer_secret",
+            th.StringType(nullable=False),
+            required=True,
+            secret=True,
+            title="Consumer Secret",
+            description="The consumer secret from the NetSuite integration record",
+        ),
+        th.Property(
+            "token_key",
+            th.StringType(nullable=False),
+            required=True,
+            title="Token Key",
+            description="The access token ID for token-based authentication",
+        ),
+        th.Property(
+            "token_secret",
+            th.StringType(nullable=False),
+            required=True,
+            secret=True,
+            title="Token Secret",
+            description="The access token secret for token-based authentication",
         ),
         th.Property(
             "start_date",
             th.DateTimeType(nullable=True),
             description="The earliest record date to sync",
-        ),
-        th.Property(
-            "api_url",
-            th.StringType(nullable=False),
-            title="API URL",
-            default="https://api.mysample.com",
-            description="The url for the API service",
         ),
     ).to_dict()
 

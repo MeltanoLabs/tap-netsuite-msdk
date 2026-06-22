@@ -12,6 +12,7 @@ from singer_sdk.pagination import BaseAPIPaginator  # noqa: TC002
 from singer_sdk.streams import RESTStream
 
 from tap_netsuite import schemas
+from tap_netsuite.auth import OAuth1Authenticator
 
 if sys.version_info >= (3, 12):
     from typing import override
@@ -44,9 +45,23 @@ class NetsuiteStream(RESTStream):
     @override
     @property
     def url_base(self) -> str:
-        """Return the API URL root, configurable via tap settings."""
-        # TODO: hardcode a value here, or retrieve it from self.config
-        return "https://api.mysample.com"
+        """Return the SuiteTalk REST API root for the configured account."""
+        # The account ID is lowercased with underscores replaced by hyphens for
+        # the host, e.g. `1234567_SB1` -> `1234567-sb1`.
+        account_id = self.config["account_id"].lower().replace("_", "-")
+        return f"https://{account_id}.suitetalk.api.netsuite.com/services/rest/record/v1"
+
+    @property
+    @override
+    def authenticator(self) -> OAuth1Authenticator:
+        """Return a new OAuth 1.0a authenticator built from the tap config."""
+        return OAuth1Authenticator(
+            consumer_key=self.config["consumer_key"],
+            consumer_secret=self.config["consumer_secret"],
+            token_key=self.config["token_key"],
+            token_secret=self.config["token_secret"],
+            realm=self.config["account_id"],
+        )
 
     @property
     @override
