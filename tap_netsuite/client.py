@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import decimal
 import sys
-from typing import TYPE_CHECKING, Any, ClassVar
+from typing import TYPE_CHECKING, Any
 
-from singer_sdk import SchemaDirectory, StreamSchema
 from singer_sdk.helpers.jsonpath import extract_jsonpath
 from singer_sdk.pagination import BaseAPIPaginator  # noqa: TC002
 from singer_sdk.streams import RESTStream
 
-from tap_netsuite import schemas
 from tap_netsuite.auth import OAuth1Authenticator
 
 if sys.version_info >= (3, 12):
@@ -27,10 +25,6 @@ if TYPE_CHECKING:
     from singer_sdk.streams.rest import HTTPRequest, PageContext
 
 
-# TODO: Delete this is if not using json files for schema definition
-SCHEMAS_DIR = SchemaDirectory(schemas)
-
-
 class NetsuiteStream(RESTStream):
     """Netsuite stream class."""
 
@@ -39,8 +33,6 @@ class NetsuiteStream(RESTStream):
 
     # Update this value if necessary or override `get_new_paginator`.
     next_page_token_jsonpath = "$.next_page"  # noqa: S105
-
-    schema: ClassVar[StreamSchema] = StreamSchema(SCHEMAS_DIR)
 
     @override
     @property
